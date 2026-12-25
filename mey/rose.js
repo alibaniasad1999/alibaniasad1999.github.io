@@ -492,7 +492,6 @@ cv.addEventListener('pointermove', e => { if (!drag.on) return; drag.tx -= (e.cl
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => drag.on = false);
 
 /* ── frame ── */
-let codeOn = false, lens = 0;
 function use(q, U, mir) { gl.useProgram(q.p); const u = q.u; gl.uniform1f(u.uT, U.T); gl.uniform1f(u.uTime, U.time); gl.uniform1f(u.uB, B); gl.uniform1f(u.uOpen, U.open); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uMir, mir || 0); gl.uniformMatrix4fv(u.uVP, false, U.vp); gl.uniform3fv(u.uEye, mir ? U.eyeM : U.eye); gl.uniform3fv(u.uTop, TOP); return u; }
 const draw = (v, n) => { gl.bindVertexArray(v); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0); };
 const bindT = (i, t, l) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(l, i); };
@@ -527,14 +526,13 @@ function scene(U, mir) {
 }
 function frame(T, time) {
   resize(); letter(T); petals(time, T);
-  const asp = W / H, bar = asp > 1 ? clamp((1 - asp / 2.39) / 2, 0, .13) : .055, vis = (1 - 2 * bar) * (codeOn ? .62 : 1), tf = tan(.305), c = cam(T);
-  lens += ((codeOn ? .3 : 0) - lens) * .06;
+  const asp = W / H, bar = asp > 1 ? clamp((1 - asp / 2.39) / 2, 0, .13) : .055, vis = 1 - 2 * bar, tf = tan(.305), c = cam(T);
   let d = max(c[4] / (2 * tf * vis), c[3] / (2 * tf * asp));
   const free = T < B ? .25 : 1, sh = calm ? 0 : .006;
   const yaw = c[5] + drag.x * free + sh * sin(time * .9) * 2, pit = clamp(c[6] + drag.y * free + sh * sin(time * 1.3), -.02, 1.2);
   const ctr = [c[0], c[1], c[2]], eye = V.add(ctr, [d * sin(yaw) * cos(pit), d * sin(pit), d * cos(yaw) * cos(pit)]); eye[1] = max(eye[1], .12);
-  const f = 1 / tf, n = .1, fa = 80, pr = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, -lens, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]);
-  const U = { T, time, vp: mmul(pr, look(eye, ctr)), eye, eyeM: eye, d, grow: ss(B + 2.5, B + 10, T), open: clamp((T - B - 9.5) / 9), sc: [.5, .5 + lens / 2] };
+  const f = 1 / tf, n = .1, fa = 80, pr = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]);
+  const U = { T, time, vp: mmul(pr, look(eye, ctr)), eye, eyeM: eye, d, grow: ss(B + 2.5, B + 10, T), open: clamp((T - B - 9.5) / 9), sc: [.5, .5] };
   U.eyeM = [eye[0], -eye[1], eye[2]];
   gl.bindFramebuffer(gl.FRAMEBUFFER, F.ref.fb); gl.viewport(0, 0, F.ref.w, F.ref.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); scene(U, 1);
   gl.bindFramebuffer(gl.FRAMEBUFFER, F.main.mfb || F.main.fb); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); scene(U, 0);
@@ -547,18 +545,17 @@ function frame(T, time) {
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
   u = use(P.comp, U); bindT(0, F.main.tex, u.uTex); bindT(1, F.bl[0].tex, u.uBl); bindT(2, F.bl[3].tex, u.uBw); gl.uniform2f(u.uRes, W, H);
-  gl.uniform1f(u.uBar, codeOn ? 0 : bar); gl.uniform1f(u.uFade, ss(-2.5, 0, time - t00) * fade); gl.uniform1f(u.uFlash, calm ? 0 : .35 * exp(-Math.abs(T - 8.6) * 5)); draw(G.quad, 6);
-  $('#end').style.opacity = codeOn ? 0 : ss(END - 3, END - .5, T);
-  if (codeOn && pre.offsetHeight) pre.style.transform = `translateY(${-(time * 26 % max(1, pre.offsetHeight - 200))}px)`;
+  gl.uniform1f(u.uBar, bar); gl.uniform1f(u.uFade, ss(-2.5, 0, time - t00) * fade); gl.uniform1f(u.uFlash, calm ? 0 : .35 * exp(-Math.abs(T - 8.6) * 5)); draw(G.quad, 6);
+  $('#end').style.opacity = ss(END - 3, END - .5, T);
 }
 let t00 = 2.5, fade = 1;
 
 /* ── score: synthesised, no samples ── */
-let ac, master, wet, muted = false, beat = -1, tick = 0, cues = {};
+let ac, master, wet, beat = -1, tick = 0, cues = {};
 const mtof = m => 440 * 2 ** ((m - 69) / 12);
 function audio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC || ac) { ac && ac.resume(); return; }
-  ac = new AC(); master = ac.createGain(); master.gain.value = muted ? 0 : .8;
+  ac = new AC(); master = ac.createGain(); master.gain.value = .8;
   const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
   const len = ac.sampleRate * 4, ir = ac.createBuffer(2, len, ac.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (random() * 2 - 1) * (1 - i / len) ** 3.2; }
@@ -593,7 +590,7 @@ function score(T) {
 }
 
 /* ── run ── */
-const pre = $('#code pre'); let T = 0, time = 0, last = 0, playing = false, slow = 0, cnt = 0;
+let T = 0, time = 0, last = 0, playing = false, slow = 0, cnt = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const raw = (now - last) / 1000; last = now; const dt = min(raw, .05); time += dt; if (playing) { T += dt; score(T); }
@@ -601,10 +598,8 @@ function loop(now) {
   if (raw < .2) { slow += raw; if (++cnt === 45) { if (slow / 45 > .027 && scale > .5) scale *= .82; slow = cnt = 0; } }   // keep it smooth on weak GPUs
   frame(T, time);
 }
-function start() { audio(); $('#intro').classList.add('gone'); $('#ui').classList.add('on'); T = 0; beat = -1; tick = 0; cues = {}; drag.tx = drag.ty = 0; playing = true; }
-$('#intro').onclick = start; $('#br').onclick = start;
-$('#bs').onclick = e => { muted = !muted; e.target.textContent = muted ? 'unmute' : 'mute'; if (ac) master.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .1); };
-$('#bc').onclick = async () => { codeOn = !codeOn; $('#code').classList.toggle('on', codeOn); if (!pre.textContent) try { pre.textContent = await (await fetch('rose.js')).text(); } catch (e) { } };
+function start() { audio(); $('#intro').classList.add('gone'); T = 0; beat = -1; tick = 0; cues = {}; drag.tx = drag.ty = 0; playing = true; }
+$('#intro').onclick = start;
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 cv.addEventListener('webglcontextlost', () => location.reload());
 document.fonts.load('40px Letter').finally(() => { letter(0, true); if (!hp.has('still')) requestAnimationFrame(t => { last = t; loop(t); }); window.rose = { frame, B, END, ready: true }; });

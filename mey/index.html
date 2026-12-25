@@ -24,23 +24,14 @@ button:focus-visible{outline:1px solid #e8a08c;outline-offset:4px}
 #intro span{font-size:1.25rem;opacity:.75;animation:p 3s ease-in-out infinite}
 @keyframes p{50%{opacity:.35}}
 #end{position:fixed;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));text-align:center;font:clamp(1.7rem,6.4vw,2.9rem)/1.15 Title,Georgia,serif;pointer-events:none;opacity:0;padding:0 1rem;text-shadow:0 0 24px #000,0 0 6px #000}
-#ui{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;justify-content:center;gap:.5rem;font:1.05rem Title,Georgia,serif;opacity:0;pointer-events:none;transition:opacity .8s}
-#ui.on{opacity:.62;pointer-events:auto}
-#ui button{min-width:76px;min-height:44px}
-#code{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));height:33vh;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s;
- -webkit-mask:linear-gradient(transparent,#000 25%,#000 80%,transparent);mask:linear-gradient(transparent,#000 25%,#000 80%,transparent)}
-#code.on{opacity:.6}
-#code pre{font:10px/1.45 Letter,monospace;width:min(92vw,680px);margin:auto;color:#c9a79c;will-change:transform}
 @media(orientation:landscape){#end{bottom:17vh}}
 .gone{opacity:0!important;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="A letter opens, burns, and becomes a rose"></canvas>
-<div id="code" aria-hidden="true"><pre></pre></div>
 <p id="end"></p>
 <button id="intro"><b></b><span>tap to open, sound on</span></button>
-<div id="ui"><button id="bs">mute</button><button id="bc">code</button><button id="br">replay</button></div>
 <script src="rose.js"></script>
 </body>
 </html>
