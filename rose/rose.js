@@ -1,6 +1,8 @@
 'use strict';
-/* ───────────── EDIT ME ─────────────
-   Personal link without editing: /rose/#to=Name&from=Name            */
+/* (c) 2026 Ali BaniAsad. All rights reserved.
+   A personal letter from Ali to Meysa. Not covered by this repository's
+   MIT license: no reuse, no copies, no other names. */
+const TO = 'Meysa', FROM = 'Ali';
 const LETTER = [
   "If you could borrow",
   "my eyes for one minute,",
@@ -17,9 +19,8 @@ const LAST_LINE = "This is how I see you.";
 
 const $ = s => document.querySelector(s);
 const hp = new URLSearchParams(location.hash.slice(1));
-const TO = (hp.get('to') || '').slice(0, 20), FROM = (hp.get('from') || '').slice(0, 20);
-const lines = [...(TO ? [TO + ',', ''] : []), ...LETTER, ...(FROM ? ['', '- ' + FROM] : [])];
-$('#intro b').textContent = TO ? 'For ' + TO : 'For you';
+const lines = [TO + ',', '', ...LETTER, '', '- ' + FROM];
+$('#intro b').textContent = 'For ' + TO;
 $('#end').textContent = LAST_LINE;
 
 const cv = $('#c');
