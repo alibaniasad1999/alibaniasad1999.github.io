@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/favicon/favicon.svg">
+<title>A letter for you</title>
+<meta property="og:title" content="A letter for you">
+<meta property="og:description" content="Tap to open. Sound on.">
+<style>
+@font-face{font-family:Letter;src:url(courier-prime.woff2) format("woff2");font-display:block}
+@font-face{font-family:Title;src:url(cormorant-italic.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#efe2d6;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:1px solid #e8a08c;outline-offset:4px}
+#intro{position:fixed;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;transition:opacity 1.2s;font-family:Title,Georgia,serif;padding:2rem;text-align:center}
+#intro b{font-weight:400;font-size:clamp(2.8rem,11vw,5.5rem);line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
+#intro span{font-size:1.25rem;opacity:.75;animation:p 3s ease-in-out infinite}
+@keyframes p{50%{opacity:.35}}
+#end{position:fixed;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));text-align:center;font:clamp(1.7rem,6.4vw,2.9rem)/1.15 Title,Georgia,serif;pointer-events:none;opacity:0;padding:0 1rem;text-shadow:0 0 24px #000,0 0 6px #000}
+#ui{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;justify-content:center;gap:.5rem;font:1.05rem Title,Georgia,serif;opacity:0;pointer-events:none;transition:opacity .8s}
+#ui.on{opacity:.62;pointer-events:auto}
+#ui button{min-width:76px;min-height:44px}
+#code{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));height:33vh;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s;
+ -webkit-mask:linear-gradient(transparent,#000 25%,#000 80%,transparent);mask:linear-gradient(transparent,#000 25%,#000 80%,transparent)}
+#code.on{opacity:.6}
+#code pre{font:10px/1.45 Letter,monospace;width:min(92vw,680px);margin:auto;color:#c9a79c;will-change:transform}
+@media(orientation:landscape){#end{bottom:17vh}}
+.gone{opacity:0!important;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A letter opens, burns, and becomes a rose"></canvas>
+<div id="code" aria-hidden="true"><pre></pre></div>
+<p id="end"></p>
+<button id="intro"><b></b><span>tap to open, sound on</span></button>
+<div id="ui"><button id="bs">mute</button><button id="bc">code</button><button id="br">replay</button></div>
+<script src="rose.js"></script>
+</body>
+</html>
