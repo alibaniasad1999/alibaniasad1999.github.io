@@ -20,17 +20,19 @@ const LAST_LINE = "This is how I see you.";
 const $ = s => document.querySelector(s);
 const hp = new URLSearchParams(location.hash.slice(1));
 const lines = [TO + ',', '', ...LETTER, '', '- ' + FROM];
-$('#intro b').textContent = 'For ' + TO;
+$('#title').textContent = 'For ' + TO;
 $('#end').textContent = LAST_LINE;
 
 const cv = $('#c');
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
 if (!gl) {
-  $('#intro').innerHTML = '';
+  $('#open').remove();
+  $('#title').textContent = '';
+  $('#title').style.opacity = 1;
   const p = document.createElement('p');
   p.style.cssText = 'white-space:pre-line;font-size:1.5rem;line-height:1.5';
   p.textContent = lines.join('\n') + '\n\n' + LAST_LINE;
-  $('#intro').append(p);
+  $('#title').append(p);
   throw new Error('WebGL2 unavailable');
 }
 const mobile = matchMedia('(pointer:coarse)').matches;
@@ -42,6 +44,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 let _s = 7; const rnd = () => { _s = (_s * 16807) % 2147483647; return _s / 2147483647; };
 
 /* ── timeline (seconds) ── */
+const HOLD = 7;                            // sealed letter waits here for the tap
 const TYPE0 = 13.6;
 const typed = []; let tt = TYPE0;
 lines.forEach((l, i) => { for (const ch of l) { typed.push({ i, ch, t: tt }); tt += .062 + rnd() * .035 + (/[,.:]/.test(ch) ? .3 : 0); } tt += l ? .22 : .5; });
@@ -229,7 +232,7 @@ void main(){
  a=mix(.2,.085,k1)*(1.-smoothstep(4.6,6.2,uT));
  float tw=.6+.4*sin(uTime*(1.+3.*s.x)+s.y*40.);
  if(k>1.5){
-  float b=ez((uT-5.-s.z*2.)/4.);
+  float b=ez((uT-4.2-s.z*.9)/1.8);
   p=mix(p,dust,b);c=mix(c,dustC,b);
   a=mix(.2,.3*tw,b);sz=1.25;
  }else if(uT>uB){
@@ -546,6 +549,7 @@ function frame(T, time) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
   u = use(P.comp, U); bindT(0, F.main.tex, u.uTex); bindT(1, F.bl[0].tex, u.uBl); bindT(2, F.bl[3].tex, u.uBw); gl.uniform2f(u.uRes, W, H);
   gl.uniform1f(u.uBar, bar); gl.uniform1f(u.uFade, ss(-2.5, 0, time - t00) * fade); gl.uniform1f(u.uFlash, calm ? 0 : .35 * exp(-Math.abs(T - 8.6) * 5)); draw(G.quad, 6);
+  $('#title').style.opacity = ss(.6, 1.8, time) * (1 - ss(3.8, 5, time));
   $('#end').style.opacity = ss(END - 3, END - .5, T);
 }
 let t00 = 2.5, fade = 1;
@@ -590,16 +594,22 @@ function score(T) {
 }
 
 /* ── run ── */
-let T = 0, time = 0, last = 0, playing = false, slow = 0, cnt = 0;
+let T = 0, time = 0, last = 0, opened = false, ready = false, rate = 0, slow = 0, cnt = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  const raw = (now - last) / 1000; last = now; const dt = min(raw, .05); time += dt; if (playing) { T += dt; score(T); }
+  const raw = (now - last) / 1000; last = now; const dt = min(raw, .05); time += dt; 
+  const want = opened ? 1 : time > 3.8 ? clamp((HOLD - T) * 1.1) : 0;
+  rate = opened ? min(1, rate + dt * 1.5) : want; T += dt * rate; score(T);
+  if (!ready && T > HOLD - .35) { ready = true; $('#open').classList.add('on'); }
   drag.x += (drag.tx - drag.x) * .08; drag.y += (drag.ty - drag.y) * .08;
   if (raw < .2) { slow += raw; if (++cnt === 45) { if (slow / 45 > .027 && scale > .5) scale *= .82; slow = cnt = 0; } }   // keep it smooth on weak GPUs
   frame(T, time);
 }
-function start() { audio(); $('#intro').classList.add('gone'); T = 0; beat = -1; tick = 0; cues = {}; drag.tx = drag.ty = 0; playing = true; }
-$('#intro').onclick = start;
+$('#open').onclick = () => {
+  audio();                                  // phones only allow sound after a touch
+  if (!ready || opened) return;
+  opened = true; $('#open').classList.add('gone');
+};
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 cv.addEventListener('webglcontextlost', () => location.reload());
 document.fonts.load('40px Letter').finally(() => { letter(0, true); if (!hp.has('still')) requestAnimationFrame(t => { last = t; loop(t); }); window.rose = { frame, B, END, ready: true }; });
