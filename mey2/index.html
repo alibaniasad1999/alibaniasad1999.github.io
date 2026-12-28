@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- (c) 2026 Ali BaniAsad. All rights reserved. Not covered by the repository MIT license. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>For you</title>
+<style>html,body{height:100%;margin:0;background:#000;color:#f4e3d8}p{position:fixed;inset:0;margin:auto;height:3em;text-align:center;font:italic 1.3rem/1.5 Georgia,serif;padding:0 1rem}</style>
+</head>
+<body>
+<p id="m"></p>
+<script>
+// letter.bin is AES-GCM encrypted. The key is the part of the link after #, which browsers never send to the server.
+(async () => {
+  try {
+    const key = Uint8Array.from(atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    if (key.length !== 16) throw 0;
+    const b = new Uint8Array(await (await fetch('letter.bin')).arrayBuffer());
+    const k = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['decrypt']);
+    const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)));
+    document.open(); document.write(html); document.close();
+  } catch (e) { document.getElementById('m').textContent = 'This only opens with its full link.'; }
+})();
+</script>
+</body>
+</html>
